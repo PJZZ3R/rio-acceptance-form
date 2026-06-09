@@ -7,205 +7,330 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #ecece8; color: #111; font-family: 'Work Sans', sans-serif; }
-    .app { display: grid; grid-template-columns: 360px 1fr; min-height: 100vh; }
-    .sidebar { background: #fff; border-right: 1px solid #d9d9d4; padding: 20px; overflow: auto; }
-    .sidebar h1 { margin: 0 0 8px; font-size: 26px; }
-    .sidebar p { margin: 0 0 18px; font-size: 14px; color: #555; }
-    .group { margin-bottom: 18px; }
-    .group h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
-    .grid { display: grid; gap: 10px; }
-    .grid.two { grid-template-columns: 1fr 1fr; }
-    label { display: grid; gap: 5px; font-size: 12px; font-weight: 600; }
-    input, textarea, select { width: 100%; padding: 9px 10px; border: 1px solid #ccccc4; border-radius: 8px; font: inherit; }
-    textarea { min-height: 110px; resize: vertical; }
-    .choices { display: flex; flex-wrap: wrap; gap: 10px; }
-    .choices label { display: flex; align-items: center; gap: 6px; font-weight: 500; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-    button { border: 0; border-radius: 999px; padding: 11px 14px; font-weight: 700; cursor: pointer; }
+    body {
+      margin: 0;
+      font-family: 'Work Sans', sans-serif;
+      background: #f3f3ef;
+      color: #111;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: #fbfbf8;
+      border-right: 1px solid #ddddd6;
+      padding: 20px;
+      overflow: auto;
+    }
+    .sidebar h1 {
+      margin: 0 0 6px;
+      font-size: 23px;
+      font-weight: 800;
+    }
+    .sidebar p {
+      margin: 0 0 16px;
+      color: #666;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .group {
+      border: 1px solid #ddddd6;
+      border-radius: 14px;
+      background: #fff;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .group h2 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .grid {
+      display: grid;
+      gap: 10px;
+    }
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #333;
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #d3d3cb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 13px;
+      background: #fff;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .choices label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
     .primary { background: #111; color: #fff; }
     .secondary { background: #ecece6; color: #111; }
-    .preview { padding: 20px; overflow: auto; }
-    .paper { width: 768px; margin: 0 auto; position: relative; box-shadow: 0 12px 30px rgba(0,0,0,.12); }
-    .paper > img { display: block; width: 100%; height: auto; }
-    .overlay { position: absolute; inset: 0; }
-    .text { position: absolute; white-space: pre-wrap; color: #111; line-height: 1.05; font-size: 12px; }
-    .bold { font-weight: 700; }
-    .tick { position: absolute; font-size: 18px; font-weight: 700; line-height: 1; }
-    .qr-box { position: absolute; left: 712px; top: 954px; width: 40px; height: 40px; display: grid; place-items: center; background: #fff; }
-    .qr-box canvas { width: 38px !important; height: 38px !important; }
-    .log-panel { margin-top: 18px; border: 1px solid #d9d9d4; border-radius: 14px; padding: 12px; background: #fafaf8; }
-    .log-panel h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
-    .log-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .ghost { background: #f1f1eb; color: #111; }
-    .log-list { display: grid; gap: 8px; max-height: 320px; overflow: auto; }
-    .log-item { border: 1px solid #d7d7cf; border-radius: 12px; background: #fff; padding: 10px; }
-    .log-item-head { display: flex; justify-content: space-between; gap: 8px; align-items: start; margin-bottom: 6px; }
-    .log-title { font-size: 13px; font-weight: 800; }
-    .log-meta { font-size: 11px; color: #666; line-height: 1.35; }
-    .log-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .log-btn { border-radius: 999px; padding: 7px 10px; font-size: 12px; font-weight: 700; border: 0; cursor: pointer; }
-    .empty-log { font-size: 12px; color: #666; padding: 8px 0; }
-    @media (max-width: 1180px) { .app { grid-template-columns: 1fr; } .sidebar { border-right: 0; border-bottom: 1px solid #d9d9d4; } }
+    .preview {
+      padding: 24px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .paper {
+      position: relative;
+      width: 1080px;
+      max-width: 100%;
+      background: #fff;
+      box-shadow: 0 14px 34px rgba(0,0,0,.12);
+    }
+    .paper > img {
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+    }
+    .text, .tick, .qr-box {
+      position: absolute;
+    }
+    .text {
+      color: #111;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tick {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1;
+    }
+    .qr-box {
+      width: 84px;
+      height: 84px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+    }
+    .qr-box canvas {
+      width: 78px !important;
+      height: 78px !important;
+      display: block;
+    }
+    .log-panel {
+      border: 1px solid #ddddd6;
+      border-radius: 14px;
+      background: #fff;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .log-panel h3 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .log-actions, .item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .log-list {
+      display: grid;
+      gap: 8px;
+      max-height: 280px;
+      overflow: auto;
+      margin-top: 10px;
+    }
+    .item {
+      border: 1px solid #dfdfd8;
+      border-radius: 12px;
+      padding: 10px;
+      background: #fafaf8;
+    }
+    .item strong {
+      display: block;
+      font-size: 13px;
+    }
+    .item small {
+      display: block;
+      color: #666;
+      line-height: 1.45;
+      margin: 4px 0 8px;
+      font-size: 11px;
+    }
+    .note {
+      font-size: 11px;
+      color: #6a6a6a;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+    @media (max-width: 1180px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid #ddddd6; }
+      .preview { padding: 14px; }
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <aside class="sidebar">
       <h1>RIO Form Generator</h1>
-      <p>Uses your exact background and logo assets, with Work Sans and dynamic overlay fields only.</p>
+      <p>Corrected version with only true dynamic fillable fields overlaid on the static form image. Printed text already in the image is not rendered again.</p>
 
       <div class="group">
-        <h2>Header</h2>
-        <div class="grid two">
+        <h2>Reference</h2>
+        <div class="grid">
           <label>Form Number<input id="formNo" value="AF030260001"></label>
-          <label>Department<input id="department" value="RADD"></label>
-          <label>Company Name<input id="companyName" value="Robotics and Innovation Omnitech OPC"></label>
-          <label>Service<input id="service" value="Prototype Fabrication"></label>
-          <label>SEC Reg. No.<input id="secNo" value="2026040247896-30"></label>
-          <label>Tax ID No.<input id="taxNo" value="010-985-191-000"></label>
         </div>
       </div>
 
       <div class="group">
-        <h2>Payment</h2>
+        <h2>Dates and Amounts</h2>
         <div class="grid two">
-          <label>Account No.<input id="accountNo" value="007820210351"></label>
-          <label>GCash/Maya<input id="gcash" value="0949-935-5711"></label>
-          <label>Account Name<input id="accountName" value="PRINCE RAMIREZ"></label>
-          <label>Email<input id="paymentEmail" value="RIOPHILIPPINES2022@GMAIL.COM"></label>
-          <label>Bank<input id="bank" value="BDO UNIBANK"></label>
-          <label>Address<input id="paymentAddress" value="CABANATUAN CITY, NUEVA ECIJA, PHILIPPINES"></label>
-          <label>Branch<input id="branch" value="CABANATUAN MAHARLIKA SOUTH"></label>
-        </div>
-      </div>
-
-      <div class="group">
-        <h2>Terms</h2>
-        <label>Terms<textarea id="terms">By submitting this form, you enter into a formal agreement with Robotics and Innovation Omnitech Corp (RIO) for your construction project, which requires a non-refundable downpayment to cover material costs. A ₱5,000 cancellation fee applies within the 3-day grace period; beyond this period, cancellation is not permitted and will incur a charge of half the total project cost regardless of completion status. Open communication is required throughout the project, and full payment is due upon completion — any payment delay past the specified release date incurs a ₱500/day penalty. RIO troubleshoot support is valid for 3 months from the release date, after which labor fees apply based on device condition or support complexity; rehaul services such as rewiring, recoding, or feature additions are subject to additional charges. If the device is released on schedule and in full working condition, RIO bears no responsibility for repairs once it is in the client's possession, as the 3-month coverage is strictly limited to troubleshoot support only.</textarea></label>
-      </div>
-
-      <div class="group">
-        <h2>Details</h2>
-        <div class="grid two">
-          <label>Acceptance Date<input id="acceptDate" type="date"></label>
+          <label>Date of Acceptance<input id="acceptDate" type="date"></label>
           <label>Release Date<input id="releaseDate" type="date"></label>
-          <label>DP<input id="dp"></label>
           <label>Total<input id="total"></label>
+          <label>DP<input id="dp"></label>
           <label>No. of Member/s<input id="members"></label>
+        </div>
+        <div class="choices">
+          <label><input id="schematic" type="checkbox"> Schematic Diagram</label>
+          <label><input id="code" type="checkbox"> Code</label>
+          <label><input id="documentation" type="checkbox"> Documentation</label>
+          <label><input id="agree" type="checkbox"> Agree</label>
+          <label><input id="individual" type="radio" name="ptype" checked> Individual</label>
+          <label><input id="groupType" type="radio" name="ptype"> Group</label>
+        </div>
+      </div>
+
+      <div class="group">
+        <h2>Information</h2>
+        <div class="grid two">
+          <label>Full Name<input id="fullName"></label>
+          <label>Student ID No.<input id="studentId"></label>
+          <label>FB Name<input id="fbName"></label>
+          <label>Nationality<input id="nationality"></label>
+          <label>Date of Birth<input id="dob" type="date"></label>
+          <label>Phone<input id="phone"></label>
+          <label>Email<input id="clientEmail"></label>
+          <label>Course / Year<input id="courseYear"></label>
+          <label>Valid ID No.<input id="validId"></label>
+          <label>Gender<select id="gender"><option value="">Select</option><option>Male</option><option>Female</option></select></label>
+          <label style="grid-column:1 / -1;">Client Address<input id="clientAddress"></label>
+          <label style="grid-column:1 / -1;">School Name<input id="schoolName"></label>
+          <label style="grid-column:1 / -1;">School Address<input id="schoolAddress"></label>
+          <label style="grid-column:1 / -1;">Client Signature Name<input id="signatureName"></label>
         </div>
       </div>
 
       <div class="group">
         <h2>QR Generator</h2>
         <div class="grid two">
-          <label>QR X Position<input id="qrX" type="number" value="712"></label>
-          <label>QR Y Position<input id="qrY" type="number" value="954"></label>
-          <label>QR Box Size<input id="qrBoxSize" type="number" value="40"></label>
-          <label>QR Code Size<input id="qrCodeSize" type="number" value="38"></label>
+          <label>QR X Position<input id="qrX" type="number" value="899"></label>
+          <label>QR Y Position<input id="qrY" type="number" value="103"></label>
+          <label>QR Box Size<input id="qrBoxSize" type="number" value="84"></label>
+          <label>QR Code Size<input id="qrCodeSize" type="number" value="78"></label>
         </div>
-        <p style="margin:8px 0 0;font-size:12px;color:#666;">The QR is automatically generated from the Form Number field. You can move its placement by changing the X and Y values.</p>
-        <div class="choices" style="margin-top:10px;">
-          <label><input id="agree" type="checkbox" checked> Agree</label>
-          <label><input id="schematic" type="checkbox"> Schematic</label>
-          <label><input id="code" type="checkbox"> Code</label>
-          <label><input id="documentation" type="checkbox"> Documentation</label>
-          <label><input id="individual" name="ptype" type="radio" checked> Individual</label>
-          <label><input id="groupType" name="ptype" type="radio"> Group</label>
-        </div>
-      </div>
-
-      <div class="group">
-        <h2>Client Information</h2>
-        <div class="grid two">
-          <label>Full Name<input id="fullName"></label>
-          <label>FB Name<input id="fbName"></label>
-          <label>Date of Birth<input id="dob" type="date"></label>
-          <label>Email<input id="clientEmail"></label>
-          <label>Gender<select id="gender"><option>Male</option><option>Female</option></select></label>
-          <label>Valid ID No.<input id="validId"></label>
-          <label>Student Id No.<input id="studentId"></label>
-          <label>Nationality<input id="nationality"></label>
-          <label>Phone<input id="phone"></label>
-          <label>Course / Year<input id="courseYear"></label>
-          <label>Client Address<input id="clientAddress"></label>
-          <label>School Name<input id="schoolName"></label>
-          <label>School Address<input id="schoolAddress"></label>
-        </div>
+        <div class="note">QR is generated from the Form Number field only.</div>
       </div>
 
       <div class="actions">
-        <button class="primary" id="pdfBtn">Export PDF</button>
-        <button class="secondary" id="pngBtn">Export PNG</button>
+        <button class="primary" id="pdfBtn" type="button">Export PDF</button>
+        <button class="secondary" id="pngBtn" type="button">Export PNG</button>
       </div>
 
       <div class="log-panel">
         <h3>Activity Log / Past Forms</h3>
         <div class="log-actions">
-          <button class="ghost log-btn" id="saveHistoryBtn" type="button">Save Current Form</button>
-          <button class="ghost log-btn" id="clearHistoryBtn" type="button">Clear History</button>
+          <button class="secondary" id="saveHistoryBtn" type="button">Save Current Form</button>
+          <button class="secondary" id="clearHistoryBtn" type="button">Clear History</button>
         </div>
-        <div id="historyList" class="log-list"></div>
+        <div class="log-list" id="historyList"></div>
       </div>
     </aside>
 
     <main class="preview">
       <div class="paper" id="captureTarget">
-        <img src="./assets/form-template.png" alt="RIO acceptance form background" width="768" height="1087">
+        <img src="./assets/form-template.png" alt="Static acceptance form background" width="1080" height="1560">
         <div class="overlay">
-          <img src="./assets/rio-logo.png" alt="RIO logo" style="position:absolute; left:516px; top:68px; width:198px; height:auto;">
+          <div class="text" data-bind="formNo" style="left:971px; top:40px; width:96px; text-align:right; font-size:13px; font-weight:800;"></div>
 
-          <div class="text bold" data-bind="formNo" style="left:639px; top:11px; width:112px; text-align:right; font-size:13px;"></div>
+          <div class="text" data-bind="acceptDateDisplay" style="left:760px; top:586px; width:274px; font-size:12px; letter-spacing:18px;"></div>
+          <div class="text" data-bind="total" style="left:833px; top:675px; width:158px; font-size:12px;"></div>
+          <div class="text" data-bind="dp" style="left:833px; top:729px; width:158px; font-size:12px;"></div>
+          <div class="tick" data-check="schematic" style="left:957px; top:792px;"></div>
+          <div class="tick" data-check="code" style="left:787px; top:847px;"></div>
+          <div class="tick" data-check="documentation" style="left:897px; top:902px;"></div>
+          <div class="tick" data-check="individual" style="left:840px; top:956px;"></div>
+          <div class="tick" data-check="groupType" style="left:981px; top:956px;"></div>
+          <div class="text" data-bind="members" style="left:912px; top:1021px; width:108px; text-align:center; font-size:12px;"></div>
+          <div class="tick" data-check="agree" style="left:83px; top:905px; color:#e56d64;"></div>
 
-          <div class="text" data-bind="companyName" style="left:181px; top:104px; width:244px;"></div>
-          <div class="text" data-bind="secNo" style="left:181px; top:124px; width:180px;"></div>
-          <div class="text" data-bind="taxNo" style="left:181px; top:144px; width:180px;"></div>
-          <div class="text" data-bind="department" style="left:181px; top:164px; width:120px;"></div>
-          <div class="text" data-bind="service" style="left:181px; top:184px; width:170px;"></div>
-
-          <div class="text" data-bind="accountNo" style="left:184px; top:246px; width:150px;"></div>
-          <div class="text" data-bind="accountName" style="left:184px; top:266px; width:170px;"></div>
-          <div class="text" data-bind="bank" style="left:184px; top:286px; width:160px;"></div>
-          <div class="text" data-bind="branch" style="left:184px; top:307px; width:220px;"></div>
-
-          <div class="text" data-bind="gcash" style="left:541px; top:246px; width:140px;"></div>
-          <div class="text" data-bind="paymentEmail" style="left:486px; top:267px; width:220px;"></div>
-          <div class="text" data-bind="paymentAddress" style="left:474px; top:287px; width:235px;"></div>
-
-          <div class="text bold" data-bind="terms" style="left:58px; top:329px; width:433px; line-height:1.17;"></div>
-
-          <div class="text" data-bind="acceptDateDisplay" style="left:567px; top:347px; width:146px; letter-spacing:6px;"></div>
-          <div class="text" data-bind="total" style="left:601px; top:390px; width:104px;"></div>
-          <div class="text" data-bind="dp" style="left:601px; top:423px; width:104px;"></div>
-          <div class="text" data-bind="members" style="left:645px; top:550px; width:58px;"></div>
-
-          <div class="tick" data-check="agree" style="left:58px; top:550px; color:#df5a50;"></div>
-          <div class="tick" data-check="schematic" style="left:670px; top:454px;"></div>
-          <div class="tick" data-check="code" style="left:670px; top:489px;"></div>
-          <div class="tick" data-check="documentation" style="left:670px; top:524px;"></div>
-          <div class="tick" data-check="individual" style="left:590px; top:522px;"></div>
-          <div class="tick" data-check="groupType" style="left:708px; top:522px;"></div>
-
-          <div class="text" data-bind="fullName" style="left:147px; top:612px; width:563px;"></div>
-          <div class="text" data-bind="fbName" style="left:147px; top:651px; width:239px;"></div>
-          <div class="text" data-bind="studentId" style="left:509px; top:651px; width:202px;"></div>
-          <div class="text" data-bind="dobDisplay" style="left:147px; top:690px; width:151px; letter-spacing:6px;"></div>
-          <div class="text" data-bind="nationality" style="left:509px; top:690px; width:202px;"></div>
-          <div class="text" data-bind="clientEmail" style="left:147px; top:730px; width:239px;"></div>
-          <div class="text" data-bind="phone" style="left:509px; top:730px; width:202px;"></div>
-          <div class="tick" data-gender="Male" style="left:149px; top:768px;"></div>
-          <div class="tick" data-gender="Female" style="left:236px; top:768px;"></div>
-          <div class="text" data-bind="releaseDateDisplay" style="left:541px; top:768px; width:169px; letter-spacing:6px;"></div>
-          <div class="text" data-bind="validId" style="left:147px; top:807px; width:238px;"></div>
-          <div class="text" data-bind="courseYear" style="left:541px; top:807px; width:169px;"></div>
-          <div class="text" data-bind="clientAddress" style="left:119px; top:847px; width:592px;"></div>
-          <div class="text" data-bind="schoolName" style="left:119px; top:886px; width:592px;"></div>
-          <div class="text" data-bind="schoolAddress" style="left:119px; top:924px; width:592px;"></div>
+          <div class="text" data-bind="fullName" style="left:210px; top:1141px; width:813px; font-size:12px;"></div>
+          <div class="text" data-bind="fbName" style="left:210px; top:1211px; width:332px; font-size:12px;"></div>
+          <div class="text" data-bind="studentId" style="left:732px; top:1211px; width:292px; font-size:12px;"></div>
+          <div class="text" data-bind="dobDisplay" style="left:212px; top:1284px; width:252px; font-size:12px; letter-spacing:18px;"></div>
+          <div class="text" data-bind="nationality" style="left:732px; top:1284px; width:292px; font-size:12px;"></div>
+          <div class="text" data-bind="clientEmail" style="left:210px; top:1355px; width:332px; font-size:12px;"></div>
+          <div class="text" data-bind="phone" style="left:732px; top:1355px; width:292px; font-size:12px;"></div>
+          <div class="tick" data-gender="Male" style="left:212px; top:1431px;"></div>
+          <div class="tick" data-gender="Female" style="left:332px; top:1431px;"></div>
+          <div class="text" data-bind="releaseDateDisplay" style="left:734px; top:1431px; width:286px; font-size:12px; letter-spacing:18px;"></div>
+          <div class="text" data-bind="validId" style="left:210px; top:1504px; width:332px; font-size:12px;"></div>
+          <div class="text" data-bind="courseYear" style="left:732px; top:1504px; width:292px; font-size:12px;"></div>
+          <div class="text" data-bind="clientAddress" style="left:169px; top:1576px; width:853px; font-size:12px;"></div>
+          <div class="text" data-bind="schoolName" style="left:169px; top:1648px; width:853px; font-size:12px;"></div>
+          <div class="text" data-bind="schoolAddress" style="left:169px; top:1720px; width:853px; font-size:12px;"></div>
+          <div class="text" data-bind="signatureName" style="left:486px; top:1930px; width:200px; text-align:center; font-size:12px; font-weight:800;"></div>
 
           <div class="qr-box" id="qrBox"></div>
         </div>
@@ -214,27 +339,170 @@
   </div>
 
   <script>
-    const ids = ['formNo','department','companyName','service','secNo','taxNo','accountNo','gcash','accountName','paymentEmail','bank','paymentAddress','branch','terms','acceptDate','releaseDate','dp','total','members','qrX','qrY','qrBoxSize','qrCodeSize','agree','schematic','code','documentation','individual','groupType','fullName','fbName','dob','clientEmail','gender','validId','studentId','nationality','phone','courseYear','clientAddress','schoolName','schoolAddress'];
-    const HISTORY_KEY = 'rioAcceptanceFormHistoryV1';
-    function fmtDate(v){ if(!v) return ''; const d=new Date(v+'T00:00:00'); if(Number.isNaN(d.getTime())) return ''; const mm=String(d.getMonth()+1).padStart(2,'0'); const dd=String(d.getDate()).padStart(2,'0'); const yy=String(d.getFullYear()).slice(-2); return `${mm} / ${dd} / ${yy}`; }
-    function getState(){ const s={}; ids.forEach(id=>{ const el=document.getElementById(id); s[id]=(el.type==='checkbox'||el.type==='radio')?el.checked:el.value; }); s.acceptDateDisplay=fmtDate(s.acceptDate); s.releaseDateDisplay=fmtDate(s.releaseDate); s.dobDisplay=fmtDate(s.dob); return s; }
-    function applyState(data){ ids.forEach(id=>{ const el=document.getElementById(id); if(!(id in data)) return; if(el.type==='checkbox' || el.type==='radio') el.checked = !!data[id]; else el.value = data[id] ?? ''; }); render(); }
-    function getHistory(){ try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch(e){ return []; } }
-    function setHistory(items){ localStorage.setItem(HISTORY_KEY, JSON.stringify(items)); }
-    function saveCurrentToHistory(){ const s = getState(); const items = getHistory(); const entry = { id: Date.now().toString(), savedAt: new Date().toISOString(), summary: { formNo: s.formNo || 'Untitled', fullName: s.fullName || 'No client name', department: s.department || '', total: s.total || '', service: s.service || '' }, data: s }; items.unshift(entry); setHistory(items.slice(0, 30)); renderHistory(); }
-    function deleteHistoryItem(id){ const items = getHistory().filter(item => item.id !== id); setHistory(items); renderHistory(); }
-    function loadHistoryItem(id){ const item = getHistory().find(entry => entry.id === id); if(!item) return; applyState(item.data); }
-    function renderHistory(){ const wrap = document.getElementById('historyList'); const items = getHistory(); if(!items.length){ wrap.innerHTML = '<div class="empty-log">No saved generated forms yet.</div>'; return; } wrap.innerHTML = items.map(item => { const when = new Date(item.savedAt).toLocaleString(); const safeForm = item.summary.formNo || 'Untitled'; const safeName = item.summary.fullName || 'No client name'; const dept = item.summary.department || '-'; const total = item.summary.total || '-'; const service = item.summary.service || '-'; return `<div class="log-item"><div class="log-item-head"><div><div class="log-title">${safeForm}</div><div class="log-meta">${safeName}<br>Department: ${dept} · Service: ${service}<br>Total: ${total}<br>Saved: ${when}</div></div></div><div class="log-buttons"><button class="log-btn ghost" type="button" onclick="loadHistoryItem('${item.id}')">Load</button><button class="log-btn ghost" type="button" onclick="deleteHistoryItem('${item.id}')">Delete</button></div></div>`; }).join(''); }
-    async function drawQR(val){ const box=document.getElementById('qrBox'); const qrX=document.getElementById('qrX').value || 712; const qrY=document.getElementById('qrY').value || 954; const qrBoxSize=document.getElementById('qrBoxSize').value || 40; const qrCodeSize=document.getElementById('qrCodeSize').value || 38; box.style.left = qrX + 'px'; box.style.top = qrY + 'px'; box.style.width = qrBoxSize + 'px'; box.style.height = qrBoxSize + 'px'; box.innerHTML=''; const canvas=document.createElement('canvas'); await QRCode.toCanvas(canvas, val || 'AF030260001', { width: Math.max(parseInt(qrCodeSize,10)||38, 16), margin:0, color:{ dark:'#000000', light:'#ffffff' } }); canvas.style.width = (parseInt(qrCodeSize,10)||38) + 'px'; canvas.style.height = (parseInt(qrCodeSize,10)||38) + 'px'; box.appendChild(canvas); }
-    function render(){ const s=getState(); document.querySelectorAll('[data-bind]').forEach(n=>n.textContent=s[n.dataset.bind] || ''); document.querySelectorAll('[data-check]').forEach(n=>n.textContent=s[n.dataset.check] ? '✓' : ''); document.querySelectorAll('[data-gender]').forEach(n=>n.textContent=s.gender === n.dataset.gender ? '✓' : ''); drawQR(s.formNo); }
-    ids.forEach(id=>{ const el=document.getElementById(id); el.addEventListener('input', render); el.addEventListener('change', render); });
-    async function snap(){ return await html2canvas(document.getElementById('captureTarget'), { scale: 2, useCORS: true, backgroundColor: '#ffffff' }); }
+    const ids = [
+      'formNo','acceptDate','releaseDate','total','dp','members','schematic','code','documentation','agree','individual','groupType',
+      'fullName','fbName','studentId','dob','nationality','clientEmail','phone','gender','validId','courseYear','clientAddress','schoolName','schoolAddress','signatureName',
+      'qrX','qrY','qrBoxSize','qrCodeSize'
+    ];
+    const HISTORY_KEY = 'rioAcceptanceFormHistoryDynamicOnlyV1';
+
+    function fmtDate(v){
+      if(!v) return '';
+      const d = new Date(v + 'T00:00:00');
+      if(Number.isNaN(d.getTime())) return '';
+      const mm = String(d.getMonth()+1).padStart(2,'0');
+      const dd = String(d.getDate()).padStart(2,'0');
+      const yy = String(d.getFullYear()).slice(-2);
+      return `${mm} / ${dd} / ${yy}`;
+    }
+
+    function getState(){
+      const s = {};
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        s[id] = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+      });
+      s.acceptDateDisplay = fmtDate(s.acceptDate);
+      s.releaseDateDisplay = fmtDate(s.releaseDate);
+      s.dobDisplay = fmtDate(s.dob);
+      return s;
+    }
+
+    function applyState(data){
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if(!(id in data)) return;
+        if(el.type === 'checkbox' || el.type === 'radio') el.checked = !!data[id];
+        else el.value = data[id] ?? '';
+      });
+      render();
+    }
+
+    function getHistory(){
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function setHistory(items){
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+    }
+
+    function saveCurrentToHistory(){
+      const s = getState();
+      const items = getHistory();
+      items.unshift({
+        id: Date.now().toString(),
+        savedAt: new Date().toISOString(),
+        summary: {
+          formNo: s.formNo || 'Untitled',
+          fullName: s.fullName || 'No client name',
+          total: s.total || '-',
+          releaseDate: s.releaseDateDisplay || '-'
+        },
+        data: s
+      });
+      setHistory(items.slice(0, 40));
+      renderHistory();
+    }
+
+    function deleteHistoryItem(id){
+      setHistory(getHistory().filter(item => item.id !== id));
+      renderHistory();
+    }
+
+    function loadHistoryItem(id){
+      const item = getHistory().find(entry => entry.id === id);
+      if(item) applyState(item.data);
+    }
+
+    function renderHistory(){
+      const wrap = document.getElementById('historyList');
+      const items = getHistory();
+      if(!items.length){
+        wrap.innerHTML = '<div class="item"><small>No saved generated forms yet.</small></div>';
+        return;
+      }
+      wrap.innerHTML = items.map(item => {
+        const when = new Date(item.savedAt).toLocaleString();
+        return `<div class="item"><strong>${item.summary.formNo}</strong><small>${item.summary.fullName}<br>Total: ${item.summary.total} · Release: ${item.summary.releaseDate}<br>Saved: ${when}</small><div class="item-actions"><button class="secondary" type="button" onclick="loadHistoryItem('${item.id}')">Load</button><button class="secondary" type="button" onclick="deleteHistoryItem('${item.id}')">Delete</button></div></div>`;
+      }).join('');
+    }
+
+    async function drawQR(value){
+      const box = document.getElementById('qrBox');
+      const qrX = parseInt(document.getElementById('qrX').value || '899', 10);
+      const qrY = parseInt(document.getElementById('qrY').value || '103', 10);
+      const boxSize = Math.max(parseInt(document.getElementById('qrBoxSize').value || '84', 10), 40);
+      const codeSize = Math.max(parseInt(document.getElementById('qrCodeSize').value || '78', 10), 32);
+      box.style.left = qrX + 'px';
+      box.style.top = qrY + 'px';
+      box.style.width = boxSize + 'px';
+      box.style.height = boxSize + 'px';
+      box.innerHTML = '';
+      const canvas = document.createElement('canvas');
+      await QRCode.toCanvas(canvas, value || 'AF030260001', {
+        width: codeSize,
+        margin: 0,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#000000', light: '#ffffff' }
+      });
+      canvas.style.width = codeSize + 'px';
+      canvas.style.height = codeSize + 'px';
+      box.appendChild(canvas);
+    }
+
+    function render(){
+      const s = getState();
+      document.querySelectorAll('[data-bind]').forEach(el => el.textContent = s[el.dataset.bind] || '');
+      document.querySelectorAll('[data-check]').forEach(el => el.textContent = s[el.dataset.check] ? '✓' : '');
+      document.querySelectorAll('[data-gender]').forEach(el => el.textContent = s.gender === el.dataset.gender ? '✓' : '');
+      drawQR(s.formNo).catch(() => {
+        document.getElementById('qrBox').innerHTML = '<div style="font-size:10px;text-align:center;padding:6px;">QR failed</div>';
+      });
+    }
+
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    async function snap(){
+      return html2canvas(document.getElementById('captureTarget'), {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff'
+      });
+    }
+
     document.getElementById('saveHistoryBtn').onclick = saveCurrentToHistory;
-    document.getElementById('clearHistoryBtn').onclick = () => { localStorage.removeItem(HISTORY_KEY); renderHistory(); };
-    document.getElementById('pngBtn').onclick = async () => { saveCurrentToHistory(); const c = await snap(); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = (document.getElementById('formNo').value || 'acceptance-form') + '.png'; a.click(); };
-    document.getElementById('pdfBtn').onclick = async () => { saveCurrentToHistory(); const c = await snap(); const img = c.toDataURL('image/png'); const { jsPDF } = window.jspdf; const pdf = new jsPDF({ orientation:'p', unit:'px', format:[768,1087] }); pdf.addImage(img, 'PNG', 0, 0, 768, 1087); pdf.save((document.getElementById('formNo').value || 'acceptance-form') + '.pdf'); };
+    document.getElementById('clearHistoryBtn').onclick = () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    };
+
+    document.getElementById('pngBtn').onclick = async () => {
+      saveCurrentToHistory();
+      const c = await snap();
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png');
+      a.download = (document.getElementById('formNo').value || 'acceptance-form') + '.png';
+      a.click();
+    };
+
+    document.getElementById('pdfBtn').onclick = async () => {
+      saveCurrentToHistory();
+      const c = await snap();
+      const img = c.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'p', unit: 'px', format: [1080, 2149] });
+      pdf.addImage(img, 'PNG', 0, 0, 1080, 2149);
+      pdf.save((document.getElementById('formNo').value || 'acceptance-form') + '.pdf');
+    };
+
     window.loadHistoryItem = loadHistoryItem;
     window.deleteHistoryItem = deleteHistoryItem;
+
     render();
     renderHistory();
   </script>
