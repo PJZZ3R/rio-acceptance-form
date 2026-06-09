@@ -139,6 +139,7 @@
       font-size: 12px;
       font-weight: 600;
       line-height: 1;
+      transform-origin: top left;
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -276,9 +277,9 @@
         <h2>QR Generator</h2>
         <div class="grid two">
           <label>QR X Position<input id="qrX" type="number" value="899"></label>
-          <label>QR Y Position<input id="qrY" type="number" value="103"></label>
+          <label>QR Y Position<input id="qrY" type="number" value="1500"></label>
           <label>QR Box Size<input id="qrBoxSize" type="number" value="84"></label>
-          <label>QR Code Size<input id="qrCodeSize" type="number" value="78"></label>
+          <label>QR Code Size<input id="qrCodeSize" type="number" value="84"></label>
         </div>
         <div class="note">QR is generated from the Form Number field only.</div>
       </div>
@@ -304,33 +305,33 @@
         <div class="overlay">
           <div class="text" data-bind="formNo" style="left:971px; top:40px; width:96px; text-align:right; font-size:13px; font-weight:800;"></div>
 
-          <div class="text" data-bind="acceptDateDisplay" style="left:760px; top:586px; width:274px; font-size:12px; letter-spacing:18px;"></div>
-          <div class="text" data-bind="total" style="left:833px; top:675px; width:158px; font-size:12px;"></div>
-          <div class="text" data-bind="dp" style="left:833px; top:729px; width:158px; font-size:12px;"></div>
-          <div class="tick" data-check="schematic" style="left:957px; top:792px;"></div>
-          <div class="tick" data-check="code" style="left:787px; top:847px;"></div>
-          <div class="tick" data-check="documentation" style="left:897px; top:902px;"></div>
-          <div class="tick" data-check="individual" style="left:840px; top:956px;"></div>
-          <div class="tick" data-check="groupType" style="left:981px; top:956px;"></div>
-          <div class="text" data-bind="members" style="left:912px; top:1021px; width:108px; text-align:center; font-size:12px;"></div>
+          <div class="text" data-bind="acceptDateDisplay" style="left:771px; top:597px; width:250px; font-size:10px; letter-spacing:13px;"></div>
+          <div class="text" data-bind="total" style="left:852px; top:682px; width:128px; font-size:10px;"></div>
+          <div class="text" data-bind="dp" style="left:852px; top:736px; width:128px; font-size:10px;"></div>
+          <div class="tick" data-check="schematic" style="left:957px; top:791px;"></div>
+          <div class="tick" data-check="code" style="left:788px; top:846px;"></div>
+          <div class="tick" data-check="documentation" style="left:897px; top:900px;"></div>
+          <div class="tick" data-check="individual" style="left:841px; top:955px;"></div>
+          <div class="tick" data-check="groupType" style="left:982px; top:955px;"></div>
+          <div class="text" data-bind="members" style="left:915px; top:1022px; width:102px; text-align:center; font-size:10px;"></div>
           <div class="tick" data-check="agree" style="left:83px; top:905px; color:#e56d64;"></div>
 
-          <div class="text" data-bind="fullName" style="left:210px; top:1141px; width:813px; font-size:12px;"></div>
-          <div class="text" data-bind="fbName" style="left:210px; top:1211px; width:332px; font-size:12px;"></div>
-          <div class="text" data-bind="studentId" style="left:732px; top:1211px; width:292px; font-size:12px;"></div>
-          <div class="text" data-bind="dobDisplay" style="left:212px; top:1284px; width:252px; font-size:12px; letter-spacing:18px;"></div>
-          <div class="text" data-bind="nationality" style="left:732px; top:1284px; width:292px; font-size:12px;"></div>
-          <div class="text" data-bind="clientEmail" style="left:210px; top:1355px; width:332px; font-size:12px;"></div>
-          <div class="text" data-bind="phone" style="left:732px; top:1355px; width:292px; font-size:12px;"></div>
-          <div class="tick" data-gender="Male" style="left:212px; top:1431px;"></div>
-          <div class="tick" data-gender="Female" style="left:332px; top:1431px;"></div>
-          <div class="text" data-bind="releaseDateDisplay" style="left:734px; top:1431px; width:286px; font-size:12px; letter-spacing:18px;"></div>
-          <div class="text" data-bind="validId" style="left:210px; top:1504px; width:332px; font-size:12px;"></div>
-          <div class="text" data-bind="courseYear" style="left:732px; top:1504px; width:292px; font-size:12px;"></div>
-          <div class="text" data-bind="clientAddress" style="left:169px; top:1576px; width:853px; font-size:12px;"></div>
-          <div class="text" data-bind="schoolName" style="left:169px; top:1648px; width:853px; font-size:12px;"></div>
-          <div class="text" data-bind="schoolAddress" style="left:169px; top:1720px; width:853px; font-size:12px;"></div>
-          <div class="text" data-bind="signatureName" style="left:486px; top:1930px; width:200px; text-align:center; font-size:12px; font-weight:800;"></div>
+          <div class="text" data-bind="fullName" style="left:214px; top:1146px; width:805px; font-size:10px;"></div>
+          <div class="text" data-bind="fbName" style="left:214px; top:1218px; width:326px; font-size:10px;"></div>
+          <div class="text" data-bind="studentId" style="left:735px; top:1218px; width:286px; font-size:10px;"></div>
+          <div class="text" data-bind="dobDisplay" style="left:215px; top:1289px; width:240px; font-size:10px; letter-spacing:13px;"></div>
+          <div class="text" data-bind="nationality" style="left:735px; top:1289px; width:286px; font-size:10px;"></div>
+          <div class="text" data-bind="clientEmail" style="left:214px; top:1360px; width:326px; font-size:10px;"></div>
+          <div class="text" data-bind="phone" style="left:735px; top:1360px; width:286px; font-size:10px;"></div>
+          <div class="tick" data-gender="Male" style="left:213px; top:1433px;"></div>
+          <div class="tick" data-gender="Female" style="left:333px; top:1433px;"></div>
+          <div class="text" data-bind="releaseDateDisplay" style="left:738px; top:1436px; width:276px; font-size:10px; letter-spacing:13px;"></div>
+          <div class="text" data-bind="validId" style="left:214px; top:1508px; width:326px; font-size:10px;"></div>
+          <div class="text" data-bind="courseYear" style="left:735px; top:1508px; width:286px; font-size:10px;"></div>
+          <div class="text" data-bind="clientAddress" style="left:170px; top:1580px; width:850px; font-size:10px;"></div>
+          <div class="text" data-bind="schoolName" style="left:170px; top:1653px; width:850px; font-size:10px;"></div>
+          <div class="text" data-bind="schoolAddress" style="left:170px; top:1725px; width:850px; font-size:10px;"></div>
+          <div class="text" data-bind="signatureName" style="left:492px; top:1934px; width:186px; text-align:center; font-size:10px; font-weight:800;"></div>
 
           <div class="qr-box" id="qrBox"></div>
         </div>
@@ -431,16 +432,22 @@
     async function drawQR(value){
       const box = document.getElementById('qrBox');
       const qrX = parseInt(document.getElementById('qrX').value || '899', 10);
-      const qrY = parseInt(document.getElementById('qrY').value || '103', 10);
+      const qrY = parseInt(document.getElementById('qrY').value || '1500', 10);
       const boxSize = Math.max(parseInt(document.getElementById('qrBoxSize').value || '84', 10), 40);
       const codeSize = Math.max(parseInt(document.getElementById('qrCodeSize').value || '78', 10), 32);
       box.style.left = qrX + 'px';
       box.style.top = qrY + 'px';
       box.style.width = boxSize + 'px';
       box.style.height = boxSize + 'px';
+      box.style.background = '#fff';
       box.innerHTML = '';
+      if (!(window.QRCode && typeof window.QRCode.toCanvas === 'function')) {
+        throw new Error('QRCode library not loaded');
+      }
       const canvas = document.createElement('canvas');
-      await QRCode.toCanvas(canvas, value || 'AF030260001', {
+      canvas.width = codeSize;
+      canvas.height = codeSize;
+      await window.QRCode.toCanvas(canvas, String(value || 'AF030260001'), {
         width: codeSize,
         margin: 0,
         errorCorrectionLevel: 'M',
@@ -456,8 +463,9 @@
       document.querySelectorAll('[data-bind]').forEach(el => el.textContent = s[el.dataset.bind] || '');
       document.querySelectorAll('[data-check]').forEach(el => el.textContent = s[el.dataset.check] ? '✓' : '');
       document.querySelectorAll('[data-gender]').forEach(el => el.textContent = s.gender === el.dataset.gender ? '✓' : '');
-      drawQR(s.formNo).catch(() => {
-        document.getElementById('qrBox').innerHTML = '<div style="font-size:10px;text-align:center;padding:6px;">QR failed</div>';
+      drawQR(s.formNo).catch((err) => {
+        document.getElementById('qrBox').innerHTML = '<div style="font-size:10px;text-align:center;padding:6px;line-height:1.2;">QR failed</div>';
+        console.error(err);
       });
     }
 
